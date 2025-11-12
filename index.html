@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香肠派对武器抽奖 - 火花电竞俱乐部</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #ff5722;
+            --primary-dark: #d84315;
+            --primary-light: #ff8a65;
+            --secondary: #2196f3;
+            --dark: #121212;
+            --dark-light: #1e1e1e;
+            --text: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent: #ff9800;
+            --success: #4caf50;
+            --danger: #f44336;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #0a0a0a 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .background-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-1000px) rotate(720deg); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 87, 34, 0.3);
+            position: relative;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        
+        h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 87, 34, 0.3);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .weapons-section {
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            height: fit-content;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--accent);
+        }
+        
+        .weapons-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        
+        .weapons-panel.expanded {
+            max-height: 1000px;
+        }
+        
+        .weapon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px 8px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .weapon-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 87, 34, 0.1), transparent);
+            transition: 0.5s;
+        }
+        
+        .weapon-item:hover::before {
+            left: 100%;
+        }
+        
+        .weapon-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 87, 34, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .weapon-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--primary-light);
+        }
+        
+        .weapon-name {
+            font-size: 12px;
+            text-align: center;
+            color: var(--text);
+        }
+        
+        .toggle-weapons {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .toggle-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            background: rgba(255, 87, 34, 0.2);
+            color: var(--primary-light);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .toggle-btn:hover {
+            background: rgba(255, 87, 34, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.3);
+        }
+        
+        .lottery-section {
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .lottery-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, rgba(40, 40, 40, 0.8) 0%, rgba(20, 20, 20, 0.8) 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 87, 34, 0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            transition: all 0.3s;
+        }
+        
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        
+        .club-label {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 87, 34, 0.6);
+            text-shadow: 0 0 5px rgba(255, 87, 34, 0.3);
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+        
+        .result-title {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .result-content {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 87, 34, 0.5);
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .weapon-image {
+            font-size: 60px;
+            margin: 15px 0;
+            color: var(--primary-light);
+            opacity: 0.7;
+        }
+        
+        .rolling {
+            animation: rolling 0.1s infinite;
+        }
+        
+        @keyframes rolling {
+            0% { transform: translateY(-10px) rotate(-2deg); opacity: 0.5; }
+            100% { transform: translateY(10px) rotate(2deg); opacity: 1; }
+        }
+        
+        .action-area {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .draw-btn {
+            padding: 18px 50px;
+            font-size: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(255, 87, 34, 0.4);
+            font-weight: bold;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .draw-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .draw-btn:hover::before {
+            left: 100%;
+        }
+        
+        .draw-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 87, 34, 0.6);
+        }
+        
+        .draw-btn:active {
+            transform: translateY(0);
+        }
+        
+        .draw-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .challenge-area {
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .challenge-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .challenge-result {
+            font-size: 18px;
+            min-height: 30px;
+            color: var(--success);
+            font-weight: 500;
+        }
+        
+        .result-box.winner {
+            animation: winnerPulse 1.5s infinite;
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(255, 152, 0, 0.5);
+        }
+        
+        @keyframes winnerPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 152, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0); }
+        }
+        
+        .history-section {
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 40px;
+        }
+        
+        .history-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-list {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 10px 5px;
+        }
+        
+        .history-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 120px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .history-weapons {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .history-weapon {
+            font-size: 14px;
+            color: var(--primary-light);
+        }
+        
+        .history-result {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .weapons-panel {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .lottery-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .weapons-panel {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            h1 {
+                font-size: 32px;
+            }
+            
+            .stats {
+                gap: 30px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .weapons-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-elements" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-fire"></i> 香肠派对武器抽奖</h1>
+            <p class="subtitle">抽取两把专属武器，挑战极限吃鸡！</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalDraws">0</div>
+                    <div class="stat-label">总抽奖次数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="currentCombo">-</div>
+                    <div class="stat-label">当前组合</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="weapons-section">
+                <div class="section-title">
+                    <i class="fas fa-gun"></i>
+                    <span>武器库</span>
+                </div>
+                
+                <div class="weapons-panel" id="weaponsPanel">
+                    <!-- 武器列表将通过JS动态生成 -->
+                </div>
+                
+                <div class="toggle-weapons">
+                    <button class="toggle-btn" id="toggleBtn">
+                        <i class="fas fa-chevron-down"></i>
+                        <span>显示全部武器</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="lottery-section">
+                <div class="lottery-area">
+                    <div class="result-box">
+                        <div class="club-label">火花电竞俱乐部</div>
+                        <div class="result-title">第一把武器</div>
+                        <div class="weapon-image">
+                            <i class="fas fa-question"></i>
+                        </div>
+                        <div class="result-content">等待抽奖</div>
+                    </div>
+                    
+                    <div class="result-box">
+                        <div class="club-label">火花电竞俱乐部</div>
+                        <div class="result-title">第二把武器</div>
+                        <div class="weapon-image">
+                            <i class="fas fa-question"></i>
+                        </div>
+                        <div class="result-content">等待抽奖</div>
+                    </div>
+                </div>
+                
+                <div class="action-area">
+                    <button class="draw-btn" id="drawBtn">
+                        <i class="fas fa-dice"></i>
+                        <span>开始抽奖</span>
+                    </button>
+                </div>
+                
+                <div class="challenge-area">
+                    <div class="challenge-title">
+                        <i class="fas fa-trophy"></i>
+                        <span>挑战结果</span>
+                    </div>
+                    <div class="challenge-result" id="challengeResult">等待抽奖结果...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history-section">
+            <div class="history-title">
+                <i class="fas fa-history"></i>
+                <span>抽奖历史</span>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将通过JS动态生成 -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>火花电竞俱乐部 © 2023 香肠派对武器抽奖系统 | 设计：高级UI团队</p>
+        </footer>
+    </div>
+
+    <script>
+        // 武器列表
+        const weapons = [
+            { name: "UZi", icon: "fa-gun" },
+            { name: "ump9", icon: "fa-gun" },
+            { name: "维克托", icon: "fa-gun" },
+            { name: "汤姆逊", icon: "fa-gun" },
+            { name: "p90", icon: "fa-gun" },
+            { name: "pp19", icon: "fa-gun" },
+            { name: "mp5", icon: "fa-gun" },
+            { name: "能量双枪", icon: "fa-gun" },
+            { name: "巴雷特", icon: "fa-gun" },
+            { name: "Ak", icon: "fa-gun" },
+            { name: "ak12", icon: "fa-gun" },
+            { name: "m416", icon: "fa-gun" },
+            { name: "m16a4", icon: "fa-gun" },
+            { name: "scar", icon: "fa-gun" },
+            { name: "qbz95", icon: "fa-gun" },
+            { name: "Tavor", icon: "fa-gun" },
+            { name: "Groza", icon: "fa-gun" },
+            { name: "Aug", icon: "fa-gun" },
+            { name: "QBZ192", icon: "fa-gun" },
+            { name: "Galli", icon: "fa-gun" },
+            { name: "98k", icon: "fa-gun" },
+            { name: "Vss", icon: "fa-gun" },
+            { name: "SKS", icon: "fa-gun" },
+            { name: "mini14", icon: "fa-gun" },
+            { name: "MK14", icon: "fa-gun" },
+            { name: "QBU191", icon: "fa-gun" },
+            { name: "SLR", icon: "fa-gun" },
+            { name: "AWM", icon: "fa-gun" },
+            { name: "M249", icon: "fa-gun" },
+            { name: "DP28", icon: "fa-gun" },
+            { name: "HK13", icon: "fa-gun" },
+            { name: "能量加速机枪", icon: "fa-gun" },
+            { name: "爆炸弓", icon: "fa-bow-arrow" }
+        ];
+
+        // 初始化变量
+        let totalDraws = 0;
+        let history = [];
+        
+        // 初始化武器面板
+        function initWeaponsPanel() {
+            const weaponsPanel = document.querySelector('.weapons-panel');
+            weapons.forEach(weapon => {
+                const weaponItem = document.createElement('div');
+                weaponItem.className = 'weapon-item';
+                weaponItem.innerHTML = `
+                    <div class="weapon-icon">
+                        <i class="fas ${weapon.icon}"></i>
+                    </div>
+                    <div class="weapon-name">${weapon.name}</div>
+                `;
+                weaponsPanel.appendChild(weaponItem);
+            });
+        }
+
+        // 创建背景粒子
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // 随机属性
+                const size = Math.random() * 20 + 5;
+                const left = Math.random() * 100;
+                const animationDuration = Math.random() * 20 + 10;
+                const animationDelay = Math.random() * 5;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}%`;
+                particle.style.animationDuration = `${animationDuration}s`;
+                particle.style.animationDelay = `${animationDelay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 随机获取两个不同的武器
+        function getRandomWeapons() {
+            // 确保两个武器不相同
+            let weapon1, weapon2;
+            do {
+                weapon1 = weapons[Math.floor(Math.random() * weapons.length)];
+                weapon2 = weapons[Math.floor(Math.random() * weapons.length)];
+            } while (weapon1.name === weapon2.name);
+            
+            return [weapon1, weapon2];
+        }
+
+        // 切换武器面板显示
+        function toggleWeaponsPanel() {
+            const weaponsPanel = document.getElementById('weaponsPanel');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const icon = toggleBtn.querySelector('i');
+            
+            if (weaponsPanel.classList.contains('expanded')) {
+                weaponsPanel.classList.remove('expanded');
+                toggleBtn.querySelector('span').textContent = '显示全部武器';
+                icon.className = 'fas fa-chevron-down';
+            } else {
+                weaponsPanel.classList.add('expanded');
+                toggleBtn.querySelector('span').textContent = '收起武器列表';
+                icon.className = 'fas fa-chevron-up';
+            }
+        }
+
+        // 更新统计数据
+        function updateStats(weapon1, weapon2) {
+            document.getElementById('totalDraws').textContent = totalDraws;
+            
+            // 显示当前组合
+            if (weapon1 && weapon2) {
+                document.getElementById('currentCombo').textContent = `${weapon1.name}+${weapon2.name}`;
+            }
+        }
+
+        // 添加历史记录
+        function addHistory(weapon1, weapon2, result, score) {
+            const historyItem = {
+                weapon1,
+                weapon2,
+                result,
+                score,
+                timestamp: new Date()
+            };
+            
+            history.unshift(historyItem);
+            
+            // 只保留最近10条记录
+            if (history.length > 10) {
+                history.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            history.forEach(item => {
+                const historyElement = document.createElement('div');
+                historyElement.className = 'history-item';
+                
+                const time = item.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                historyElement.innerHTML = `
+                    <div class="history-time">${time}</div>
+                    <div class="history-weapons">
+                        <div class="history-weapon">${item.weapon1}</div>
+                        <div class="history-weapon">${item.weapon2}</div>
+                    </div>
+                    <div class="history-result">${item.result.substring(0, 10)}...</div>
+                `;
+                
+                historyList.appendChild(historyElement);
+            });
+        }
+
+        // 抽奖函数
+        function drawWeapon() {
+            const drawBtn = document.getElementById('drawBtn');
+            const resultContents = document.querySelectorAll('.result-content');
+            const weaponImages = document.querySelectorAll('.weapon-image i');
+            const challengeResult = document.getElementById('challengeResult');
+            
+            // 禁用按钮
+            drawBtn.disabled = true;
+            drawBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>抽奖中...</span>';
+            
+            // 清空挑战结果
+            challengeResult.textContent = "抽奖中...";
+            challengeResult.style.color = "var(--accent)";
+            
+            // 重置结果框
+            document.querySelectorAll('.result-box').forEach(box => {
+                box.classList.remove('winner');
+            });
+            
+            // 获取两个不同的随机武器
+            const [weapon1, weapon2] = getRandomWeapons();
+            
+            // 第一个武器的滚动效果
+            let rollCount1 = 0;
+            const maxRolls1 = 30;
+            const rollInterval1 = setInterval(() => {
+                const randomWeapon = weapons[Math.floor(Math.random() * weapons.length)];
+                resultContents[0].textContent = randomWeapon.name;
+                resultContents[0].className = `result-content rolling`;
+                weaponImages[0].className = `fas ${randomWeapon.icon}`;
+                
+                rollCount1++;
+                if (rollCount1 >= maxRolls1) {
+                    clearInterval(rollInterval1);
+                    resultContents[0].textContent = weapon1.name;
+                    resultContents[0].className = `result-content`;
+                    weaponImages[0].className = `fas ${weapon1.icon}`;
+                    
+                    // 延迟后开始第二个武器的滚动
+                    setTimeout(() => {
+                        let rollCount2 = 0;
+                        const maxRolls2 = 40;
+                        const rollInterval2 = setInterval(() => {
+                            const randomWeapon = weapons[Math.floor(Math.random() * weapons.length)];
+                            resultContents[1].textContent = randomWeapon.name;
+                            resultContents[1].className = `result-content rolling`;
+                            weaponImages[1].className = `fas ${randomWeapon.icon}`;
+                            
+                            rollCount2++;
+                            if (rollCount2 >= maxRolls2) {
+                                clearInterval(rollInterval2);
+                                resultContents[1].textContent = weapon2.name;
+                                resultContents[1].className = `result-content`;
+                                weaponImages[1].className = `fas ${weapon2.icon}`;
+                                
+                                // 显示挑战结果
+                                setTimeout(() => {
+                                    // 随机生成挑战结果和分数
+                                    const results = [
+                                        { text: "恭喜！你的武器组合非常强大，吃鸡概率极高！", score: 95, color: "var(--accent)" },
+                                        { text: "不错的武器组合，有很好的吃鸡机会！", score: 75, color: "var(--success)" },
+                                        { text: "武器组合一般，需要更多技巧才能吃鸡！", score: 50, color: "var(--text-secondary)" },
+                                        { text: "运气不错！这两把武器配合起来效果很好！", score: 80, color: "var(--success)" },
+                                        { text: "中等水平的武器组合，加油！", score: 60, color: "var(--text-secondary)" },
+                                        { text: "武器搭配还算可以，看你的发挥了！", score: 65, color: "var(--success)" }
+                                    ];
+                                    
+                                    const result = results[Math.floor(Math.random() * results.length)];
+                                    challengeResult.textContent = result.text;
+                                    challengeResult.style.color = result.color;
+                                    
+                                    // 更新统计数据
+                                    totalDraws++;
+                                    
+                                    // 更新当前组合显示
+                                    updateStats(weapon1, weapon2);
+                                    
+                                    // 添加历史记录
+                                    addHistory(weapon1.name, weapon2.name, result.text, result.score);
+                                    
+                                    // 高亮显示结果框
+                                    if (result.score >= 80) {
+                                        document.querySelectorAll('.result-box')[0].classList.add('winner');
+                                        document.querySelectorAll('.result-box')[1].classList.add('winner');
+                                    }
+                                    
+                                    // 重新启用按钮
+                                    drawBtn.disabled = false;
+                                    drawBtn.innerHTML = '<i class="fas fa-dice"></i><span>开始抽奖</span>';
+                                }, 500);
+                            }
+                        }, 50);
+                    }, 800);
+                }
+            }, 50);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initWeaponsPanel();
+            createParticles();
+            updateStats();
+            
+            // 绑定抽奖按钮事件
+            document.getElementById('drawBtn').addEventListener('click', drawWeapon);
+            
+            // 绑定切换武器面板按钮事件
+            document.getElementById('toggleBtn').addEventListener('click', toggleWeaponsPanel);
+        });
+    </script>
+</body>
+</html>
